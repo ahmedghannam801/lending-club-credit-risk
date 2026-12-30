@@ -1,0 +1,4 @@
+segment,share_of_funded_pct,default_rate_pct
+top 1% of loans,2.6,16.26
+top 10% of loans,23.1,19.65
+riskiest 20% (by grade),21.6,31.11

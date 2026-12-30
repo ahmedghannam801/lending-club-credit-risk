@@ -1,0 +1,146 @@
+// =====================================================================
+// Lending Club credit-risk model - DAX measure library
+// Every measure here is used on the two report pages in report/.
+// Paste them into a measure table called "_Measures" and set the display
+// folder shown in the comment above each block.
+// =====================================================================
+
+// ---------- Display folder: 01 Volume ---------------------------------
+
+Loans =
+COUNTROWS ( FactLoan )
+
+Funded Amount =
+SUM ( FactLoan[funded_amnt] )
+
+Average Loan Size =
+DIVIDE ( [Funded Amount], [Loans] )
+
+Average Interest Rate =
+// weighted by funded amount, not a plain average of rates
+DIVIDE (
+    SUMX ( FactLoan, FactLoan[funded_amnt] * FactLoan[IntRatePct] ),
+    [Funded Amount]
+)
+
+Loans per Month =
+DIVIDE ( [Loans], DISTINCTCOUNT ( DimDate[YearMonth] ) )
+
+// ---------- Display folder: 02 Credit performance ---------------------
+
+Resolved Loans =
+CALCULATE ( [Loans], FactLoan[ResolvedFlag] = 1 )
+
+Resolved Share =
+DIVIDE ( [Resolved Loans], [Loans] )
+
+Defaults =
+CALCULATE ( [Loans], FactLoan[DefaultFlag] = 1 )
+
+Default Rate =
+// the honest denominator: only loans whose outcome is already known
+DIVIDE ( [Defaults], [Resolved Loans] )
+
+Default Rate (All Loans) =
+DIVIDE ( [Defaults], [Loans] )
+
+Charged Off Amount =
+CALCULATE ( [Funded Amount], FactLoan[DefaultFlag] = 1 )
+
+Recoveries =
+SUM ( FactLoan[recoveries] )
+
+Recovery Rate =
+DIVIDE ( [Recoveries], [Charged Off Amount] )
+
+Loss Given Default =
+1 - [Recovery Rate]
+
+Expected Loss % =
+[Default Rate] * [Loss Given Default]
+
+// ---------- Display folder: 03 Profitability --------------------------
+
+Interest Collected =
+SUM ( FactLoan[total_rec_int] )
+
+Interest Collected % =
+DIVIDE ( [Interest Collected], [Funded Amount] )
+
+Net Return =
+SUM ( FactLoan[NetReturn] )
+
+Net Return % =
+DIVIDE ( [Net Return], [Funded Amount] )
+
+Return per Loan =
+DIVIDE ( [Net Return], [Resolved Loans] )
+
+// ---------- Display folder: 04 Risk mix -------------------------------
+
+High Risk Funded =
+CALCULATE ( [Funded Amount], DimGrade[RiskBand] = "High risk" )
+
+High Risk Share =
+DIVIDE ( [High Risk Funded], [Funded Amount] )
+
+Default Rate vs Portfolio =
+[Default Rate] - CALCULATE ( [Default Rate], ALL ( DimGrade ) )
+
+Purpose Risk Rank =
+RANKX ( ALL ( DimPurpose[PurposeGroup] ), [Default Rate], , DESC )
+
+// ---------- Display folder: 05 Time intelligence ----------------------
+// Requires DimDate to be marked as the model date table.
+
+Funded MTD =
+TOTALMTD ( [Funded Amount], DimDate[Date] )
+
+Funded QTD =
+TOTALQTD ( [Funded Amount], DimDate[Date] )
+
+Funded YTD =
+TOTALYTD ( [Funded Amount], DimDate[Date] )
+
+Funded Same Period Last Year =
+CALCULATE ( [Funded Amount], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+
+Funded YoY % =
+DIVIDE ( [Funded Amount] - [Funded Same Period Last Year], [Funded Same Period Last Year] )
+
+Funded Previous Month =
+CALCULATE ( [Funded Amount], DATEADD ( DimDate[Date], -1, MONTH ) )
+
+Funded MoM % =
+DIVIDE ( [Funded Amount] - [Funded Previous Month], [Funded Previous Month] )
+
+Funded Rolling 3M =
+CALCULATE (
+    [Funded Amount],
+    DATESINPERIOD ( DimDate[Date], MAX ( DimDate[Date] ), -3, MONTH )
+)
+
+Default Rate Previous Quarter =
+CALCULATE ( [Default Rate], DATEADD ( DimDate[Date], -1, QUARTER ) )
+
+Default Rate Change QoQ (pp) =
+( [Default Rate] - [Default Rate Previous Quarter] ) * 100
+
+// ---------- Display folder: 06 Presentation helpers -------------------
+
+KPI Default Rate =
+FORMAT ( [Default Rate], "0.0%" )
+
+KPI Funded Amount =
+FORMAT ( [Funded Amount] / 1000000, "$#,##0.0m" )
+
+Traffic Light Default Rate =
+SWITCH (
+    TRUE (),
+    [Default Rate] >= 0.25, "Red",
+    [Default Rate] >= 0.15, "Amber",
+    "Green"
+)
+
+Page Title =
+"Credit performance - " & SELECTEDVALUE ( DimDate[Year], "all vintages" )

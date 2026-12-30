@@ -1,0 +1,21 @@
+{
+  "name": "Lending Club - credit risk",
+  "dataColors": ["#1F7A8C", "#12263A", "#D98324", "#B3392B", "#6B8F71", "#9DB4C0", "#7D5A50", "#C9A227"],
+  "background": "#FFFFFF",
+  "foreground": "#12263A",
+  "tableAccent": "#1F7A8C",
+  "textClasses": {
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 16, "color": "#12263A" },
+    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#12263A" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#6B7280" },
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#12263A" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E5EAEE" } }, "radius": 6 }]
+      }
+    }
+  }
+}

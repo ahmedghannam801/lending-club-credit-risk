@@ -1,0 +1,13 @@
+term_label,purpose_group,loans,default_rate_pct,risk_rank
+36 months,Small business,10804,20.96,1
+36 months,Debt consolidation,516764,14.81,2
+36 months,Other,79967,14.66,3
+36 months,Big-ticket purchase,71870,13.93,4
+36 months,Home,78720,12.56,5
+36 months,Credit card,230277,12.05,6
+60 months,Small business,3049,35.52,1
+60 months,Other,14897,29.01,2
+60 months,Big-ticket purchase,14149,27.87,3
+60 months,Debt consolidation,209001,26.53,4
+60 months,Credit card,68617,23.24,5
+60 months,Home,26798,23.14,6

@@ -1,0 +1,8 @@
+dim,rows,distinct_keys
+dim_date,36,36
+dim_grade,35,35
+dim_purpose,14,14
+dim_state,50,50
+dim_term,2,2
+dim_borrower,1969,1969
+fact_loan,1373228,1373228
